@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 250" width="900" height="250" role="img" aria-label="Git 三个区域：工作区、暂存区、本地仓库，以及流向远程仓库">
+  <style>
+    .box{fill:none;stroke:#8b949e;stroke-width:1.6;rx:12}
+    .box-a{fill:none;stroke:#4361ee;stroke-width:1.8}
+    .t{fill:#57606a;font-family:-apple-system,"Segoe UI","PingFang SC",sans-serif;font-size:15px}
+    .st{fill:#8b949e;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px}
+    .at{fill:#4361ee;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px}
+    .ln{stroke:#8b949e;stroke-width:1.5;fill:none}
+    .head{fill:#8b949e}
+    @media (prefers-color-scheme:dark){ .t{fill:#c9d1d9} .st{fill:#8b949e} .at{fill:#8aa4ff} }
+  </style>
+
+  <rect x="24" y="70" width="230" height="104" rx="12" class="box"/>
+  <text x="44" y="102" class="st">01</text>
+  <text x="44" y="128" class="t">工作区</text>
+  <text x="44" y="152" class="st">git status 看它</text>
+
+  <line x1="256" y1="122" x2="306" y2="122" class="ln"/>
+  <polygon points="306,122 297,118 297,126" class="head"/>
+  <text x="281" y="110" class="at" text-anchor="middle">add</text>
+
+  <rect x="312" y="70" width="230" height="104" rx="12" class="box-a"/>
+  <text x="332" y="102" class="at">02</text>
+  <text x="332" y="128" class="t">暂存区</text>
+  <text x="332" y="152" class="st">待打包的箱子</text>
+
+  <line x1="544" y1="122" x2="594" y2="122" class="ln"/>
+  <polygon points="594,122 585,118 585,126" class="head"/>
+  <text x="569" y="110" class="at" text-anchor="middle">commit</text>
+
+  <rect x="600" y="70" width="230" height="104" rx="12" class="box"/>
+  <text x="620" y="102" class="st">03</text>
+  <text x="620" y="128" class="t">本地仓库</text>
+  <text x="620" y="152" class="st">.git 文件夹</text>
+
+  <line x1="830" y1="122" x2="866" y2="122" class="ln" stroke-dasharray="4 4"/>
+  <text x="820" y="212" class="at" text-anchor="middle">push → 远程（GitHub）</text>
+</svg>
