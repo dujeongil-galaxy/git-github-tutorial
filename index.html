@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>一个视频搞懂 Git 和 GitHub · 图文笔记版</title>
+<style>
+  :root{
+    --bg:#f6f6f3;--surface:#fff;--ink:#15171c;--ink-2:#4b525e;--ink-3:#828a97;
+    --line:#e2e2dc;--git:#4361ee;--git-soft:#eef1fe;--gh:#1f2328;
+    --green:#1f883d;--green-soft:#e8f5ec;--blue:#14b8a6;--blue-soft:#eaf1fe;
+    --radius:16px;
+    --mono:"JetBrains Mono","Cascadia Code","Consolas","SFMono-Regular",ui-monospace,monospace;
+    --sans:"PingFang SC","Microsoft YaHei","Hiragino Sans GB",system-ui,-apple-system,"Segoe UI",sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);
+       line-height:1.78;-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  .wrap{width:min(1060px,92vw);margin:0 auto}
+
+  /* ===== 吸顶导航 ===== */
+  .nav{position:sticky;top:0;z-index:60;background:rgba(246,246,243,.86);
+       backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+  .nav-inner{display:flex;align-items:center;gap:16px;height:60px}
+  .brand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:15px;white-space:nowrap}
+  .brand .dot{width:10px;height:10px;border-radius:50%;background:var(--git);box-shadow:0 0 0 4px var(--git-soft)}
+  .nav-links{display:flex;gap:2px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
+  .nav-links::-webkit-scrollbar{display:none}
+  .nav-links a{padding:6px 10px;border-radius:8px;font-size:13px;color:var(--ink-3);
+               white-space:nowrap;transition:.18s}
+  .nav-links a:hover{background:#fff;color:var(--ink)}
+  .nav-links a.on{background:var(--ink);color:#fff}
+
+  /* ===== Hero ===== */
+  .hero{padding:68px 0 46px;position:relative;overflow:hidden}
+  .hero:before{content:"";position:absolute;inset:-45% 35% 35% -12%;pointer-events:none;
+    background:radial-gradient(closest-side,rgba(67,97,238,.14),transparent 70%)}
+  .hero:after{content:"";position:absolute;inset:15% -18% -35% 58%;pointer-events:none;
+    background:radial-gradient(closest-side,rgba(20,184,166,.12),transparent 70%)}
+  .hero .wrap{position:relative}
+  .kicker{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;
+    color:var(--git);background:var(--git-soft);border:1px solid rgba(67,97,238,.22);
+    padding:5px 12px;border-radius:999px;letter-spacing:.04em}
+  h1{font-size:clamp(33px,5.1vw,56px);line-height:1.14;letter-spacing:-1.5px;margin:20px 0 16px;font-weight:800}
+  h1 em{font-style:normal;color:var(--git)}
+  .lede{font-size:clamp(15px,1.7vw,17.5px);color:var(--ink-2);max-width:660px;margin:0}
+  .hero-meta{display:flex;gap:9px;flex-wrap:wrap;margin-top:26px}
+  .pill{font-size:12.5px;padding:5px 12px;border-radius:8px;background:#fff;
+        border:1px solid var(--line);color:var(--ink-2)}
+  .pill b{color:var(--ink)}
+
+  /* ===== 章节 ===== */
+  section{padding:54px 0;scroll-margin-top:72px}
+  .sec-head{display:flex;align-items:baseline;gap:12px;margin-bottom:10px;flex-wrap:wrap}
+  .ts{font-family:var(--mono);font-size:11.5px;color:var(--git);background:var(--git-soft);
+      border-radius:6px;padding:2px 7px;letter-spacing:.03em}
+  h2{font-size:clamp(21px,2.8vw,28px);letter-spacing:-.6px;margin:0;font-weight:800}
+  .sec-sub{color:var(--ink-2);font-size:14.5px;margin:0 0 26px;max-width:720px}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:24px}
+  p{margin:0 0 14px}
+  .txt{font-size:14.8px;color:var(--ink-2)}
+  strong{color:var(--ink);font-weight:650}
+  .kbd{font-family:var(--mono);font-size:12.5px;background:#f1f2ef;border:1px solid #e4e5e0;
+       border-bottom-width:2px;border-radius:5px;padding:1px 6px;color:#26282e;white-space:nowrap}
+  code.mono{font-family:var(--mono);font-size:.92em;background:#f1f2ef;border-radius:5px;padding:1px 5px;color:#2f5fd0}
+
+  /* ===== 开场对比（乱 vs 有序） ===== */
+  .chaos{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .chaos .card{padding:22px}
+  .chaos h3{margin:0 0 12px;font-size:15px;display:flex;align-items:center;gap:8px}
+  .chaos .badge{font-family:var(--mono);font-size:11px;padding:2px 7px;border-radius:5px}
+  .badge-red{background:#eef1fe;color:#2f5fd0}
+  .badge-green{background:var(--green-soft);color:var(--green)}
+  .filelist{display:flex;flex-direction:column;gap:6px;font-family:var(--mono);font-size:12.5px;color:var(--ink-3)}
+  .filelist span{padding:5px 9px;border:1px dashed var(--line);border-radius:7px;background:#fbfbf9}
+  .filelist span.hl{border-style:solid;border-color:rgba(67,97,238,.4);color:var(--git);background:#f6f8ff}
+
+  /* ===== 三区模型 ===== */
+  .flow{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .zone{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 16px;
+        display:flex;flex-direction:column;gap:6px;position:relative}
+  .zone .zi{font-family:var(--mono);font-size:11px;color:var(--ink-3)}
+  .zone h4{margin:0;font-size:16px}
+  .zone p{margin:0;font-size:13px;color:var(--ink-2);line-height:1.65}
+  .zone .c{font-family:var(--mono);font-size:12px;background:#f3f4f2;border-radius:5px;
+           padding:1px 6px;color:var(--git);align-self:flex-start;margin-top:auto}
+  .zone.accent{border-color:rgba(67,97,238,.35);background:linear-gradient(180deg,#fff,#f6f8ff)}
+
+  /* ===== 暂存区小演示 ===== */
+  .demo{border:1px solid var(--line);border-radius:var(--radius);background:#fff;overflow:hidden}
+  .demo-head{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line);
+             background:#fbfbf9;flex-wrap:wrap}
+  .demo-head h4{margin:0;font-size:14px}
+  .demo-head .hint{font-size:12.5px;color:var(--ink-3);margin-left:auto}
+  .demo-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+  .pane{padding:16px 18px;border-right:1px solid var(--line);min-height:150px}
+  .pane:last-child{border-right:none}
+  .pane h5{font-family:var(--mono);font-size:11.5px;color:var(--ink-3);margin:0 0 10px;
+           text-transform:uppercase;letter-spacing:.06em}
+  .fitem{display:flex;align-items:center;gap:9px;padding:7px 10px;border-radius:8px;
+         border:1px solid var(--line);margin-bottom:7px;cursor:pointer;font-family:var(--mono);
+         font-size:12.5px;background:#fff;transition:.16s}
+  .fitem:hover{border-color:#cfd1cc}
+  .fitem.picked{border-color:rgba(67,97,238,.5);background:#f6f8ff;color:var(--git)}
+  .fitem .tick{width:14px;height:14px;border-radius:4px;border:1.5px solid #c9cbc6;
+               display:grid;place-items:center;flex:0 0 auto;background:#fff}
+  .fitem.picked .tick{background:var(--git);border-color:var(--git)}
+  .fitem.picked .tick:after{content:"";width:7px;height:4px;border-left:2px solid #fff;
+                            border-bottom:2px solid #fff;transform:rotate(-45deg) translate(1px,-1px)}
+  .demo-foot{display:flex;align-items:center;gap:10px;padding:13px 18px;border-top:1px solid var(--line);
+             background:#fbfbf9;flex-wrap:wrap}
+  .demo-foot .msg{font-family:var(--mono);font-size:12.5px;color:var(--ink-3)}
+  .btn{border:1px solid var(--ink);background:var(--ink);color:#fff;border-radius:9px;
+       padding:7px 14px;font-size:13px;cursor:pointer;font-family:var(--sans);transition:.16s}
+  .btn:hover{opacity:.86}
+  .btn.ghost{background:#fff;color:var(--ink-2);border-color:var(--line)}
+  .btn.ghost:hover{border-color:var(--ink-2);color:var(--ink)}
+  .commits{display:flex;flex-direction:column;gap:7px}
+  .commit-chip{font-family:var(--mono);font-size:12px;border-left:2px solid var(--green);
+               background:#f6fbf7;border-radius:0 7px 7px 0;padding:6px 10px;color:#1a7f37}
+  .empty{font-size:12.5px;color:#b3b8c0;font-style:normal}
+
+  /* ===== blob/tree/commit ===== */
+  .obj-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+  .obj{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px}
+  .obj h4{margin:0 0 6px;font-size:15px;font-family:var(--mono);letter-spacing:-.2px}
+  .obj h4 .tag{font-family:var(--sans);font-size:11px;background:#f1f2ef;color:var(--ink-2);
+                border-radius:5px;padding:1px 6px;margin-left:6px;vertical-align:2px}
+  .obj p{margin:0;font-size:13.2px;color:var(--ink-2);line-height:1.65}
+  .diagram{margin-top:16px;background:#12141a;border-radius:var(--radius);padding:22px;overflow:hidden}
+  .diagram svg{width:100%;height:auto;display:block}
+
+  /* ===== 哈希演示 ===== */
+  .hash-demo{background:#12141a;border-radius:var(--radius);padding:24px;color:#c9d1d9}
+  .hash-demo label{display:block;font-family:var(--mono);font-size:11.5px;color:#7d8590;
+                   margin-bottom:8px;letter-spacing:.05em;text-transform:uppercase}
+  .hash-demo input{width:100%;background:#0d1117;border:1px solid #30363d;border-radius:9px;
+                   color:#e6edf3;font-family:var(--mono);font-size:13.5px;padding:10px 13px;outline:none}
+  .hash-demo input:focus{border-color:#4361ee}
+  .hash-out{margin-top:14px;font-family:var(--mono);font-size:12.5px;color:#7ee787;
+            word-break:break-all;line-height:1.7}
+  .hash-out .lbl{color:#7d8590;display:block;font-size:11px;margin-bottom:4px}
+  .hash-demo .tip{font-size:12.5px;color:#8b949e;margin:14px 0 0}
+
+  /* ===== 分支 ===== */
+  .branch-card{background:#12141a;border-radius:var(--radius);padding:26px;color:#c9d1d9}
+  .branch-card h3{margin:0 0 4px;color:#fff;font-size:16px}
+  .branch-card .cap{margin:0 0 18px;font-size:12.5px;color:#7d8590;font-family:var(--mono)}
+  .branch-svg{width:100%;height:auto;display:block}
+  .legend{display:flex;gap:18px;flex-wrap:wrap;margin-top:14px;font-size:12.5px;
+          color:#8b949e;font-family:var(--mono)}
+  .legend span{display:flex;align-items:center;gap:7px}
+  .legend i{width:9px;height:9px;border-radius:50%;display:inline-block}
+
+  /* ===== 命令表 ===== */
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+  .tab{border:1px solid var(--line);background:#fff;color:var(--ink-2);padding:7px 14px;
+       border-radius:10px;font-size:13.5px;cursor:pointer;font-family:var(--sans);transition:.16s}
+  .tab:hover{border-color:#cfd1cc;color:var(--ink)}
+  .tab.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .cmd-panel{border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:#fff}
+  .cmd{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;
+       padding:13px 18px;border-bottom:1px solid var(--line);align-items:center}
+  .cmd:last-child{border-bottom:none}
+  .cmd:hover{background:#fbfbf9}
+  .cmd code{font-family:var(--mono);font-size:13px;color:#0f1115;background:#f3f4f2;
+            padding:7px 10px;border-radius:8px;overflow-x:auto;white-space:nowrap;display:block}
+  .cmd .desc{font-size:13.3px;color:var(--ink-2);display:flex;align-items:center;gap:8px;justify-content:space-between}
+  .cmd .desc span{min-width:0}
+  .copy{flex:0 0 auto;border:1px solid var(--line);background:#fff;border-radius:8px;
+        font-size:11.5px;color:var(--ink-3);padding:4px 9px;cursor:pointer;font-family:var(--mono);transition:.16s}
+  .copy:hover{border-color:var(--git);color:var(--git)}
+  .copy.done{background:var(--green-soft);border-color:rgba(31,136,61,.35);color:var(--green)}
+
+  /* ===== 三行命令 ===== */
+  .three{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;counter-reset:t}
+  .three .card{padding:20px;display:flex;flex-direction:column;gap:8px}
+  .three .n{font-family:var(--mono);font-size:11px;color:var(--git);background:var(--git-soft);
+            border-radius:6px;padding:2px 7px;align-self:flex-start}
+  .three h4{margin:0;font-size:14.5px}
+  .three code{font-family:var(--mono);font-size:12.5px;background:#12141a;color:#e6edf3;
+              border-radius:8px;padding:8px 10px;display:block;overflow-x:auto;white-space:nowrap}
+  .three p{margin:0;font-size:13px;color:var(--ink-2)}
+
+  /* ===== 词汇表 ===== */
+  .gloss{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+  .gloss .row{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+  .gloss h4{margin:0 0 4px;font-size:14.5px;display:flex;align-items:baseline;gap:8px}
+  .gloss h4 .en{font-family:var(--mono);font-size:11.5px;color:var(--ink-3);font-weight:400}
+  .gloss p{margin:0;font-size:13.2px;color:var(--ink-2)}
+
+  /* ===== 坑 ===== */
+  .pit{background:#fff;border:1px solid var(--line);border-left:3px solid var(--git);
+       border-radius:12px;padding:18px 20px;margin-bottom:12px}
+  .pit h4{margin:0 0 6px;font-size:15px}
+  .pit p{margin:0;font-size:13.4px;color:var(--ink-2)}
+  pre{background:#12141a;color:#e6edf3;border-radius:10px;padding:13px 16px;overflow-x:auto;
+      font-family:var(--mono);font-size:12.5px;line-height:1.7;margin:10px 0 0}
+  pre .c{color:#7d8590}
+
+  /* ===== 总结主线 ===== */
+  .line-flow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;
+             background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+  .step-chip{font-family:var(--mono);font-size:12.5px;background:#f3f4f2;border-radius:8px;
+             padding:6px 11px;color:#1f2328;white-space:nowrap}
+  .step-chip b{color:var(--git);font-weight:600}
+  .arrow{color:#b3b8c0;font-family:var(--mono);font-size:12px}
+
+  footer{border-top:1px solid var(--line);padding:32px 0 52px;color:var(--ink-3);font-size:13px}
+  .foot-inner{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center}
+  .foot-inner code{font-family:var(--mono);color:var(--ink-2)}
+
+  .toast{position:fixed;left:50%;bottom:30px;transform:translate(-50%,20px);background:var(--ink);
+         color:#fff;font-size:13px;padding:9px 18px;border-radius:10px;opacity:0;pointer-events:none;
+         transition:.25s;z-index:99}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  @media (max-width:880px){
+    .chaos,.obj-grid,.three,.gloss{grid-template-columns:1fr}
+    .flow{grid-template-columns:1fr}
+    .demo-body{grid-template-columns:1fr}
+    .pane{border-right:none;border-bottom:1px solid var(--line)}
+    .cmd{grid-template-columns:1fr;gap:8px}
+    .nav-links a{padding:6px 8px}
+  }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap nav-inner">
+    <div class="brand"><span class="dot"></span><span>Git × GitHub 图文笔记</span></div>
+    <nav class="nav-links" id="navLinks">
+      <a href="#s1">场景</a>
+      <a href="#s2">是什么</a>
+      <a href="#s3">三个位置</a>
+      <a href="#s4">存档结构</a>
+      <a href="#s5">哈希指纹</a>
+      <a href="#s6">分支</a>
+      <a href="#s7">大坑</a>
+      <a href="#s8">实操</a>
+      <a href="#s9">GitHub</a>
+      <a href="#s10">词汇</a>
+      <a href="#s11">总结</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- ===== Hero ===== -->
+  <div class="hero">
+    <div class="wrap">
+      <span class="kicker">10 分 28 秒视频 · 全文整理</span>
+      <h1>一个视频<em>搞懂</em> Git 和 GitHub</h1>
+      <p class="lede">
+        从「最终版 改2 真的最终版」这种混乱讲起，一路拆到底层：Git 怎么存档、blob 和 tree 各存什么、
+        分支为什么一瞬间就能建好，最后落到能直接敲的命令。这页是那条视频的图文笔记版，按时间点分章。
+      </p>
+      <div class="hero-meta">
+        <span class="pill">原片 <b>10:28</b></span>
+        <span class="pill"><b>11</b> 个章节，带时间戳</span>
+        <span class="pill">命令可复制</span>
+        <span class="pill">单文件 <b>HTML</b></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 1. 场景 ===== -->
+  <section id="s1">
+    <div class="wrap">
+      <div class="sec-head"><span class="ts">00:24</span><h2>先说一个你肯定遇到过的乱局</h2></div>
+      <p class="sec-sub">一个人改一份文档就已经很乱了，一个软件几百个文件、几十个人同时改，只会更乱。Git 就是来解决这个问题的。</p>
+      <div class="chaos">
+        <div class="card">
+          <h3>没有 Git <span class="badge badge-red">现在</span></h3>
+          <div class="filelist">
+            <span>方案.docx</span>
+            <span>方案_最终版.docx</span>
+            <span>方案_最终版改2.docx</span>
+            <span>方案_真的最终版.docx</span>
+            <span class="hl">方案_最终版改2_真的最终_用这个.docx</span>
+          </div>
+          <p class="txt" style="margin:14px 0 0">哪个是最新的分不清；三天前删掉的一段，也翻不回来了。</p>
+        </div>
+        <div class="card">
+          <h3>有 Git <span class="badge badge-green">之后</span></h3>
+          <div class="filelist">
+            <span>方案.docx</span>
+            <span style="border:none;background:none;color:var(--green)">↑ 每次改动都进同一条时间线</span>
+            <span class="hl">commit 1 · 初稿</span>
+            <span class="hl">commit 2 · 改了结论</span>
+            <span class="hl">commit 3 · 补数据</span>
+          </div>
+          <p class="txt" style="margin:14px 0 0">一个文件，一串存档。谁、什么时候、改了什么、为什么改，都查得到。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 2. 是什么 ===== -->
+  <section id="s2">
+    <div class="wrap">
+      <div class="sec-head"><span class="ts">00:42</span><h2>Git 是个「超级存档系统」</h2></div>
+      <p class="sec-sub">它的专业名字叫版本控制工具。用打游戏的比喻最好懂：打 boss 之前先存个档，输了就读档重来。写代码也一样，每完成一小步就存一次档。</p>
+      <div class="line-flow">
+        <span class="step-chip">写一小步</span><span class="arrow">→</span>
+        <span class="step-chip"><b>git add</b> 挑改动</span><span class="arrow">→</span>
+        <span class="step-chip"><b>git commit</b> 存档</span><span class="arrow">→</span>
+        <span class="step-chip">连成一条时间线</span><span class="arrow">→</span>
+        <span class="step-chip">随时退回任意一档</span>
+      </div>
+      <p class="txt" style="margin-top:18px">
+        这个「存档」的动作叫 <strong>提交</strong>（commit）。每次提交都可以写一句备注，说明这次改了什么。
+        代码改坏了，随时能退回到之前正常的版本——这一点在 AI 帮你改代码的时代尤其值钱，因为 AI 经常顺手引入新问题。
+      </p>
+    </div>
+  </section>
+
+  <!-- ===== 3. 三个位置 ===== -->
+  <section id="s3">
+    <div class="wrap">
+      <div class="sec-head"><span class="ts">01:17</span><h2>文件在 Git 里的三个位置</h2></div>
+      <p class="sec-sub">所有命令其实就是在把改动从一格搬到下一格。搞清这三格，Git 就不玄了。</p>
+      <div class="flow">
+        <div class="zone">
+          <span class="zi">01</span>
+          <h4>工作区</h4>
+          <p>你平时看到、正在编辑的项目文件夹。随便改、随便删。</p>
+          <span class="c">git status 看它</span>
+        </div>
+        <div class="zone accent">
+          <span class="zi">02</span>
+          <h4>暂存区</h4>
+          <p>一个「待打包的箱子」。这次想存档的改动先放进去。</p>
+          <span class="c">git add 放进去</span>
+        </div>
+        <div class="zone">
+          <span class="zi">03</span>
+          <h4>本地仓库</h4>
+          <p>真正的存档库，全部存在项目里那个叫 <code class="mono">.git</code> 的隐藏文件夹。</p>
+          <span class="c">git commit 写进去</span>
+        </div>
+      </div>
+
+      <h3 style="font-size:16px;margin:30px 0 8px">为什么要多一个暂存区？</h3>
+      <p class="txt">因为你可能同时改了好几处，但只想把其中一部分存成一个档。先挑好放进箱子，再统一打包，
+        这样每个存档只包含一组相关的改动，以后查历史时每次改了什么都能对应上。</p>
+
+      <div class="demo" style="margin-top:20px">
+        <div class="demo-head">
+          <h4>点文件挑改动，再打包成一个存档</h4>
+          <span class="hint">这就是 add + commit 的手感</span>
+        </div>
+        <div class="demo-body">
+          <div class="pane" id="paneWork">
+            <h5>工作区 · 点一下放进暂存区</h5>
+            <div id="workList"></div>
+          </div>
+          <div class="pane" id="paneStage">
+            <h5>暂存区</h5>
+            <div id="stageList"></div>
+          </div>
+        </div>
+        <div class="demo-foot">
+          <button class="btn" id="btnCommit">git commit -m "…"</button>
+          <button class="btn ghost" id="btnReset">全部撤回工作区</button>
+          <span class="msg" id="demoMsg">这次准备存 0 个文件</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 4. 存档结构 ===== -->
+  <section id="s4">
+    <div class="wrap">
+      <div class="sec-head"><span class="ts">01:56</span><h2>每个存档里到底存了什么</h2></div>
+      <p class="sec-sub">主要是三种东西：blob、tree、commit。理解了这三个，Git 的"底层怎么存档"就通了。</p>
+      <div class="obj-grid">
+        <div class="obj">
+          <h4>blob <span class="tag">文件内容</span></h4>
+          <p>每个文件的内容单独存成一个 blob。它只管内容，不管文件名。</p>
+        </div>
+        <div class="obj">
+          <h4>tree <span class="tag">目录清单</span></h4>
+          <p>相当于一张目录清单：这一层有哪些文件夹、哪些文件，每个文件对应哪个 blob。</p>
+        </div>
+        <div class="obj">
+          <h4>commit <span class="tag">一次存档</span></h4>
+          <p>记录这次用的是哪张 tree，加上作者、时间、备注，以及上一个存档是谁。</p>
+        </div>
+      </div>
+
+      <div class="diagram" style="margin-top:18px">
+        <svg viewBox="0 0 760 240" role="img" aria-label="blob 组成 tree，tree 被 commit 引用">
+          <!-- commit -->
+          <rect x="24" y="86" width="176" height="70" rx="10" fill="#1c2128" stroke="#4361ee" stroke-width="1.5"/>
+          <text x="112" y="114" fill="#8aa4ff" font-size="13" font-family="monospace" text-anchor="middle">commit</text>
+          <text x="112" y="134" fill="#8b949e" font-size="10.5" font-family="monospace" text-anchor="middle">作者 · 时间 · 备注 · 上一个存档</text>
+          <!-- arrow commit->tree -->
+          <line x1="202" y1="121" x2="272" y2="121" stroke="#30363d" stroke-width="1.6"/>
+          <polygon points="272,121 264,117 264,125" fill="#30363d"/>
+          <text x="237" y="112" fill="#7d8590" font-size="10" font-family="monospace" text-anchor="middle">指向</text>
+          <!-- tree -->
+          <rect x="278" y="86" width="156" height="70" rx="10" fill="#1c2128" stroke="#58a6ff" stroke-width="1.5"/>
+          <text x="356" y="112" fill="#79c0ff" font-size="13" font-family="monospace" text-anchor="middle">tree</text>
+          <text x="356" y="132" fill="#8b949e" font-size="10.5" font-family="monospace" text-anchor="middle">目录清单：谁对应谁</text>
+          <!-- arrows tree -> blobs -->
+          <line x1="436" y1="106" x2="516" y2="62" stroke="#30363d" stroke-width="1.6"/>
+          <line x1="436" y1="136" x2="516" y2="180" stroke="#30363d" stroke-width="1.6"/>
+          <polygon points="516,62 507,63 511,70" fill="#30363d"/>
+          <polygon points="516,180 507,179 511,172" fill="#30363d"/>
+          <!-- blobs -->
+          <rect x="522" y="34" width="206" height="56" rx="10" fill="#1c2128" stroke="#3fb950" stroke-width="1.5"/>
+          <text x="625" y="57" fill="#7ee787" font-size="12" font-family="monospace" text-anchor="middle">blob · index.html</text>
+          <text x="625" y="74" fill="#8b949e" font-size="10" font-family="monospace" text-anchor="middle">首页的内容</text>
+
+          <rect x="522" y="152" width="206" height="56" rx="10" fill="#1c2128" stroke="#3fb950" stroke-width="1.5"/>
+          <text x="625" y="175" fill="#7ee787" font-size="12" font-family="monospace" text-anchor="middle">blob · about.html</text>
+          <text x="625" y="192" fill="#8b949e" font-size="10" font-family="monospace" text-anchor="middle">个人简介的内容</text>
+
+          <!-- history arrow -->
+          <line x1="112" y1="160" x2="112" y2="206" stroke="#30363d" stroke-width="1.6" stroke-dasharray="4 4"/>
+          <text x="112" y="226" fill="#7d8590" font-size="10.5" font-family="monospace" text-anchor="middle">↳ 上一个 commit（时间线）</text>
+        </svg>
+      </div>
+      <p class="txt" style="margin-top:16px">
+        举例：网站只有「首页」和「个人简介」两个文件。存档时 Git 先把这两个文件的内容各存成一个 blob，
+        再写一张清单记下谁对应哪个 blob——这就是 tree，最后生成一条 commit 指向这张清单，
+        并写上作者、时间、备注和上一个存档。<strong>正是"上一个存档"这根线，把所有 commit 串成了一条时间线。</strong>
+      </p>
+    </div>
+  </section>
+
+  <!-- ===== 5. 哈希 ===== -->
+  <section id="s5">
+    <div class="wrap">
+      <div class="sec-head"><span class="ts">02:49</span><h2>靠「内容的指纹」认出一切</h2></div>
+      <p class="sec-sub">Git 区分这些对象，靠的是哈希值——一段由内容算出来的、40 个字符长的编号。内容一样，编号就一样；哪怕只改一个字，编号完全不同。</p>
+      <div class="hash-demo">
+        <label for="hashInput">随便改改这段文字，看指纹怎么变</label>
+        <input id="hashInput" value="hello git" spellcheck="false">
+        <div class="hash-out">
+          <span class="lbl">模拟内容指纹（真实 Git 用 SHA-1）</span>
+          <span id="hashValue"></span>
+        </div>
+        <p class="tip">在真实的 Git 里，blob、tree、commit 每种对象都有自己的编号，存档的编号也是这么算出来的。</p>
+      </div>
+
+      <h3 style="font-size:16px;margin:30px 0 8px">存几千次，硬盘不会爆掉吗？</h3>
+      <p class="txt">不会。比如项目里有 100 个文件，这次只改了 1 个：没改的 99 个算出的指纹和上次一模一样，
+        说明内容早就存过了，新存档直接<strong>沿用原来的 blob</strong>，真正新写进去的只有改动的那一个文件。
+        再加上 Git 会定期把数据压缩打包（GC），所以存档再多，新增空间也只来自改动过的文件。</p>
+    </div>
+  </section>
+
+  <!-- ===== 6. 分支 ===== -->
+  <section id="s6">
+    <div class="wrap">
+      <div class="sec-head"><span class="ts">03:36</span><h2>分支：只是贴在存档上的一个标签</h2></div>
+      <p class="sec-sub">想试新功能又怕弄坏原来的代码，就开一个分支在里面折腾——成了合并回主线，败了直接扔掉。多人合作也一样：你做首页、我做支付，各开一支，做完再合并。</p>
+      <div class="branch-card">
+        <h3>main 是默认主线，每次存档标签自动往前挪一格</h3>
+        <p class="cap">git switch -c feature → 改代码 → commit → git merge feature</p>
+        <svg class="branch-svg" viewBox="0 0 720 200" role="img" aria-label="main 与 feature 分支合并示意图">
+          <line x1="40" y1="150" x2="680" y2="150" stroke="#30363d" stroke-width="2"/>
+          <line x1="230" y1="150" x2="330" y2="70" stroke="#30363d" stroke-width="2"/>
+          <line x1="330" y1="70" x2="470" y2="70" stroke="#30363d" stroke-width="2"/>
+          <line x1="470" y1="70" x2="575" y2="150" stroke="#30363d" stroke-width="2"/>
+          <circle cx="70" cy="150" r="7" fill="#4361ee"/>
+          <circle cx="160" cy="150" r="7" fill="#4361ee"/>
+          <circle cx="250" cy="150" r="7" fill="#4361ee"/>
+          <circle cx="350" cy="70" r="7" fill="#14b8a6"/>
+          <circle cx="430" cy="70" r="7" fill="#14b8a6"/>
+          <circle cx="490" cy="70" r="7" fill="#14b8a6"/>
+          <circle cx="580" cy="150" r="8" fill="#1f883d"/>
+          <circle cx="655" cy="150" r="7" fill="#4361ee"/>
+          <text x="70" y="182" fill="#7d8590" font-size="11" font-family="monospace" text-anchor="middle">init</text>
+          <text x="160" y="182" fill="#7d8590" font-size="11" font-family="monospace" text-anchor="middle">commit</text>
+          <text x="250" y="182" fill="#7d8590" font-size="11" font-family="monospace" text-anchor="middle">分叉点</text>
+          <text x="410" y="48" fill="#7d8590" font-size="11" font-family="monospace" text-anchor="middle">feature 标签在这条支线上</text>
+          <text x="580" y="130" fill="#3fb950" font-size="11" font-family="monospace" text-anchor="middle">merge</text>
+          <text x="650" y="182" fill="#7d8590" font-size="11" font-family="monospace" text-anchor="middle">继续</text>
+          <text x="160" y="130" fill="#4361ee" font-size="11" font-family="monospace" text-anchor="middle">main</text>
+        </svg>
+        <div class="legend">
+          <span><i style="background:#4361ee"></i>main 主线</span>
+          <span><i style="background:#14b8a6"></i>feature 支线</span>
+          <span><i style="background:#1f883d"></i>合并提交</span>
+        </div>
+      </div>
+      <p class="txt" style="margin-top:16px">
+        从底层看，分支只是<strong>一个指向某次 commit 的标签</strong>，所以新建分支几乎是一瞬间完成的，也几乎不占空间。
+        如果两个人恰好改了同一行，Git 会停下来提醒你——这就是<strong>冲突</strong>，要你自己决定保留哪一个。
+      </p>
+    </div>
+  </section>
+
+  <!-- ===== 7. 坑 ===== -->
+  <section id="s7">
+    <div class="wrap">
+      <div class="sec-head"><span class="ts">04:20</span><h2>理解了原理，就能避开这个新手大坑</h2></div>
+      <p class="sec-sub">不小心把几百兆的大文件提交了，赶紧删掉再提交一次，结果仓库一点没变小——因为之前那个存档里还记着它的 blob，它一直留在历史记录里，随时能被找回来。</p>
+      <div class="pit">
+        <h4>账号密码、密钥这类敏感信息，同样的道理</h4>
+        <p>一旦提交过，光删掉是没用的，翻历史记录就能看到。<strong>这类东西必须在提交之前就排除掉。</strong></p>
+        <pre><span class="c"># 在项目根目录建一个 .gitignore，把不想被 Git 管的写进去</span>
+node_modules/
+.venv/
+.env
+*.pem
+*.key
+<span class="c"># 已经提交过的文件，还要从版本控制里移除（不删本地文件）</span>
+git rm --cached .env</pre>
+      </div>
+      <p class="txt">真要救已经进了历史的大文件或密钥，得用 <code class="mono">git filter-repo</code> 重写历史，很麻烦，还可能影响所有协作者——所以一开始就写对 <code class="mono">.gitignore</code> 最省事。</p>
+    </div>
+  </section>
+
+  <!-- ===== 8. 实操 ===== -->
+  <section id="s8">
+    <div class="wrap">
+      <div class="sec-head"><span class="ts">04:54</span><h2>实际用一遍：从安装到撤销</h2></div>
+      <p class="sec-sub">视频里拿「做一个个人网站」当例子。命令都在终端里敲：Windows 用 PowerShell，Mac 就叫「终端」。</p>
+
+      <div class="tabs" id="tabs"></div>
+      <div class="cmd-panel" id="cmdPanel"></div>
+
+      <p class="txt" style="margin-top:18px">
+        几个容易记混的点：<code class="mono">git add .</code> 里的点代表当前文件夹（所有改动）；
+        <code class="mono">-m</code> 是 message 的缩写，后面引号里写备注；
+        <code class="mono">git switch -c</code> 的 <code class="mono">-c</code> 是 create，建完并切过去。
+        老教程里的 <code class="mono">git checkout</code> 作用差不多，新版本更推荐 <code class="mono">switch</code>。
+      </p>
+      <p class="txt">
+        撤销要先分清情况：文件改乱了、既没 add 也没提交，用 <code class="mono">git restore</code>；
+        如果是某次存档本身有问题，用 <code class="mono">git revert</code> 加上 git log 里查到的编号（一般输前 7 位就够）——
+        Git 会新建一个存档把那次改动反向撤销，<strong>原来的历史一条都不会丢</strong>。
+      </p>
+    </div>
+  </section>
+
+  <!-- ===== 9. GitHub ===== -->
+  <section id="s9">
+    <div class="wrap">
+      <div class="sec-head"><span class="ts">07:24</span><h2>存档还在你电脑上，电脑一坏就没了</h2></div>
+      <p class="sec-sub">所以通常还要放一份到网上。最常用的地方就是 GitHub——它不是 Git 的替代品，是专门存放 Git 仓库的网站，相当于代码的云端备份，再加上一个程序员的社交平台。</p>
+
+      <div class="chaos" style="margin-bottom:22px">
+        <div class="card">
+          <h3>Git <span class="badge badge-red">工具</span></h3>
+          <p class="txt" style="margin:0">装在你电脑上的版本控制工具。断网也能提交，历史全在本地。</p>
+        </div>
+        <div class="card">
+          <h3>GitHub <span class="badge badge-green">网站</span></h3>
+          <p class="txt" style="margin:0">存放 Git 仓库的网站，代码的云端备份 + 协作平台。2018 年微软以 75 亿美元收购，如今上亿开发者在这儿。</p>
+        </div>
+      </div>
+
+      <h3 style="font-size:16px;margin:0 0 12px">在 GitHub 建好仓库后，核心就是三行命令</h3>
+      <div class="three">
+        <div class="card">
+          <span class="n">第 1 行</span>
+          <h4>关联远程仓库</h4>
+          <code>git remote add origin &lt;仓库地址&gt;</code>
+          <p>把本地项目和线上仓库连起来。<code class="mono">origin</code> 是给线上仓库起的简称，后面命令里用它代指。</p>
+        </div>
+        <div class="card">
+          <span class="n">第 2 行</span>
+          <h4>把主分支改名成 main</h4>
+          <code>git branch -M main</code>
+          <p>GitHub 主分支默认叫 main，而 Git 自己默认很可能还是 master，不改名后面推不上去。</p>
+        </div>
+        <div class="card">
+          <span class="n">第 3 行</span>
+          <h4>推送并记住关系</h4>
+          <code>git push -u origin main</code>
+          <p><code class="mono">push</code> 就是上传。<code class="mono">-u</code> 让 Git 记住这个对应关系，以后直接 <code class="mono">git push</code>。</p>
+        </div>
+      </div>
+
+      <p class="txt" style="margin-top:20px">
+        反过来，想把 GitHub 上的项目下载到本地，用 <code class="mono">git clone &lt;项目地址&gt;</code>。
+        和别人一起开发时，每次动手之前先 <code class="mono">git pull</code> 把队友最新的改动同步下来。
+        如果推送被拒，通常是队友比你先传了新存档、你本地还没有——先 pull，有冲突就处理一下再推。
+      </p>
+    </div>
+  </section>
+
+  <!-- ===== 10. 词汇 ===== -->
+  <section id="s10">
+    <div class="wrap">
+      <div class="sec-head"><span class="ts">08:55</span><h2>GitHub 上最常见的几个词</h2></div>
+      <div class="gloss">
+        <div class="row">
+          <h4>Fork <span class="en">派生</span></h4>
+          <p>把别人的仓库复制一份到自己名下，随便改，不影响原项目。</p>
+        </div>
+        <div class="row">
+          <h4>Pull Request <span class="en">PR / 拉取请求</span></h4>
+          <p>改好以后想贡献回原项目，就发起一个 PR，请原作者审核并合并。</p>
+        </div>
+        <div class="row">
+          <h4>Star <span class="en">点赞 + 收藏</span></h4>
+          <p>给项目点星，等于收藏夹，也是开源项目的"人气体温"。</p>
+        </div>
+        <div class="row">
+          <h4>开源 <span class="en">Open Source</span></h4>
+          <p>把源代码公开出来，让别人也能查看、使用和改进。大量开源项目都托管在 GitHub。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 11. 总结 ===== -->
+  <section id="s11">
+    <div class="wrap">
+      <div class="sec-head"><span class="ts">09:25</span><h2>最后，记住这一条主线</h2></div>
+      <p class="sec-sub">Git 是个超级存档系统：文件从工作区出发，经过暂存区提交进本地仓库；每个存档由 blob、tree、commit 组成，用内容指纹识别，没变的文件直接复用；分支只是指向存档的标签。</p>
+      <div class="line-flow">
+        <span class="step-chip"><b>git init</b> 建仓库</span><span class="arrow">→</span>
+        <span class="step-chip"><b>git status</b> 看状态</span><span class="arrow">→</span>
+        <span class="step-chip"><b>git add</b> 选改动</span><span class="arrow">→</span>
+        <span class="step-chip"><b>git commit</b> 存档</span><span class="arrow">→</span>
+        <span class="step-chip"><b>git push</b> 上传</span><span class="arrow">→</span>
+        <span class="step-chip"><b>git pull</b> 同步</span>
+      </div>
+      <p class="txt" style="margin-top:18px">
+        GitHub 就是存放 Git 仓库的云端，也是全世界开源项目的大本营。
+        现在很多 AI 编程工具会替你执行这些命令，但懂 Git 你才有一张保险单：项目被改坏了，随时退回上一个正常存档。
+      </p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot-inner">
+    <span>内容依据该抖音视频 10 分 28 秒的完整讲解整理，章节时间点对应视频进度</span>
+    <span>单文件页面 · 无外部依赖，可离线打开</span>
+  </div>
+</footer>
+
+<div class="toast" id="toast">已复制</div>
+
+<script>
+/* ===== 命令数据（按视频讲解顺序） ===== */
+const GROUPS = {
+  "安装配置": [
+    ["git config --global user.name \"你的名字\"", "告诉 Git 你是谁，只需做一次"],
+    ["git config --global user.email \"you@example.com\"", "每个存档里的作者信息都来自这里"]
+  ],
+  "建库查看": [
+    ["git init", "把当前文件夹变成 Git 仓库，会生成 .git 文件夹"],
+    ["git status", "看哪些文件改过、哪些已进暂存区"],
+    ["git log", "看历史：编号、作者、时间、备注"]
+  ],
+  "存档": [
+    ["git add .", "把当前文件夹所有改动放进暂存区"],
+    ["git add <文件名>", "只存某一个文件"],
+    ["git commit -m \"这次改了什么\"", "-m 是 message，引号里写备注"]
+  ],
+  "分支": [
+    ["git switch -c <新分支名>", "-c 是 create，建好并切换过去"],
+    ["git switch main", "回到主线"],
+    ["git merge <分支名>", "把那个分支的改动合并到当前分支"]
+  ],
+  "撤销": [
+    ["git restore <文件名>", "撤到上次存档时的样子（还没 add 的改动）"],
+    ["git revert <存档编号>", "新建一个存档，反向撤销某次改动，历史不丢"]
+  ],
+  "远程": [
+    ["git remote add origin <仓库地址>", "关联线上仓库，origin 是它的简称"],
+    ["git branch -M main", "把本地主分支改名成 main"],
+    ["git push -u origin main", "推送并记住对应关系"],
+    ["git push", "之后再上传就这一条"],
+    ["git clone <项目地址>", "把线上项目下载到本地"],
+    ["git pull", "动手前先同步队友的最新改动"]
+  ]
+};
+
+const tabsEl = document.getElementById('tabs');
+const panelEl = document.getElementById('cmdPanel');
+let current = "安装配置";
+
+function renderTabs(){
+  tabsEl.innerHTML = '';
+  Object.keys(GROUPS).forEach(name=>{
+    const b = document.createElement('button');
+    b.className = 'tab' + (name === current ? ' active' : '');
+    b.textContent = name;
+    b.onclick = ()=>{ current = name; renderTabs(); renderPanel(); };
+    tabsEl.appendChild(b);
+  });
+}
+function copyText(t){
+  return navigator.clipboard.writeText(t).catch(()=>{
+    const ta = document.createElement('textarea');
+    ta.value = t; document.body.appendChild(ta); ta.select();
+    document.execCommand('copy'); ta.remove();
+  });
+}
+function renderPanel(){
+  panelEl.innerHTML = '';
+  GROUPS[current].forEach(([cmd, desc])=>{
+    const row = document.createElement('div');
+    row.className = 'cmd';
+    const code = document.createElement('code');
+    code.textContent = cmd;
+    const d = document.createElement('div');
+    d.className = 'desc';
+    const s = document.createElement('span');
+    s.textContent = desc;
+    const btn = document.createElement('button');
+    btn.className = 'copy';
+    btn.textContent = '复制';
+    btn.onclick = ()=>{
+      copyText(cmd).then(()=>{
+        btn.textContent = '已复制'; btn.classList.add('done');
+        setTimeout(()=>{ btn.textContent = '复制'; btn.classList.remove('done'); }, 1300);
+      });
+    };
+    d.appendChild(s); d.appendChild(btn);
+    row.appendChild(code); row.appendChild(d);
+    panelEl.appendChild(row);
+  });
+}
+
+/* ===== 暂存区演示 ===== */
+const FILES = ["index.html", "about.html", "style.css"];
+let picked = new Set();
+let commits = [];
+const workList = document.getElementById('workList');
+const stageList = document.getElementById('stageList');
+const demoMsg = document.getElementById('demoMsg');
+
+function renderDemo(){
+  workList.innerHTML = '';
+  const rest = FILES.filter(f=>!picked.has(f));
+  if(!rest.length){
+    const e = document.createElement('div'); e.className = 'empty';
+    e.textContent = '工作区干净了'; workList.appendChild(e);
+  }
+  rest.forEach(f=>{
+    const d = document.createElement('div');
+    d.className = 'fitem';
+    const t = document.createElement('span'); t.className = 'tick';
+    const n = document.createElement('span'); n.textContent = f;
+    d.onclick = ()=>{ picked.add(f); renderDemo(); };
+    d.appendChild(t); d.appendChild(n);
+    workList.appendChild(d);
+  });
+
+  stageList.innerHTML = '';
+  if(!picked.size){
+    const e = document.createElement('div'); e.className = 'empty';
+    e.textContent = '点左边的文件放进来'; stageList.appendChild(e);
+  }
+  Array.from(picked).forEach(f=>{
+    const d = document.createElement('div');
+    d.className = 'fitem picked';
+    const t = document.createElement('span'); t.className = 'tick';
+    const n = document.createElement('span'); n.textContent = f;
+    d.onclick = ()=>{ picked.delete(f); renderDemo(); };
+    d.appendChild(t); d.appendChild(n);
+    stageList.appendChild(d);
+  });
+  if(commits.length){
+    const box = document.createElement('div');
+    box.className = 'commits'; box.style.marginTop = '12px';
+    commits.slice().reverse().forEach((c,i)=>{
+      const chip = document.createElement('div');
+      chip.className = 'commit-chip';
+      chip.textContent = c;
+      box.appendChild(chip);
+    });
+    stageList.appendChild(box);
+  }
+  demoMsg.textContent = '这次准备存 ' + picked.size + ' 个文件';
+}
+document.getElementById('btnCommit').onclick = ()=>{
+  if(!picked.size) return;
+  const n = commits.length + 1;
+  commits.push('commit ' + n + ' · 包含 ' + Array.from(picked).join('、'));
+  picked.clear(); renderDemo();
+  toast('存档已生成');
+};
+document.getElementById('btnReset').onclick = ()=>{ picked.clear(); renderDemo(); };
+
+/* ===== 哈希演示 ===== */
+function fnv(str, seed){
+  let h = seed >>> 0;
+  for(let i=0;i<str.length;i++){
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619) >>> 0;
+  }
+  return h.toString(16).padStart(8,'0');
+}
+function fakeHash(str){
+  let out = '';
+  for(let i=0;i<5;i++) out += fnv(str + '|' + i, 2166136261 + i*7919);
+  return out.slice(0,40);
+}
+const hashInput = document.getElementById('hashInput');
+const hashValue = document.getElementById('hashValue');
+function renderHash(){ hashValue.textContent = fakeHash(hashInput.value); }
+hashInput.addEventListener('input', renderHash);
+renderHash();
+
+/* ===== 复制提示 ===== */
+let toastTimer;
+function toast(msg){
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>el.classList.remove('show'), 1400);
+}
+
+/* ===== 导航高亮 ===== */
+const links = Array.from(document.querySelectorAll('#navLinks a'));
+const secs = links.map(a=>document.querySelector(a.getAttribute('href')));
+const io = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      links.forEach(a=>a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id));
+    }
+  });
+},{rootMargin:'-45% 0px -50% 0px'});
+secs.forEach(s=>s && io.observe(s));
+
+renderTabs(); renderPanel(); renderDemo();
+</script>
+</body>
+</html>
+
