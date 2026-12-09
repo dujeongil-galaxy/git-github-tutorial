@@ -1,0 +1,16 @@
+# 原始素材（视频音轨、转写稿），不进仓库
+_src/
+*.mp4
+*.m4a
+*.mp3
+*.wav
+
+# 本地启动脚本（路径是本机专用）
+启动.bat
+
+# 系统与编辑器
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
