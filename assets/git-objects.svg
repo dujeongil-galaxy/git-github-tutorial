@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 260" width="900" height="260" role="img" aria-label="blob 组成 tree，commit 指向 tree 并串成时间线">
+  <style>
+    .b{fill:none;stroke:#8b949e;stroke-width:1.6}
+    .bc{fill:none;stroke:#4361ee;stroke-width:1.8}
+    .bt{fill:none;stroke:#1f883d;stroke-width:1.6}
+    .t{fill:#57606a;font-family:-apple-system,"Segoe UI","PingFang SC",sans-serif;font-size:14px}
+    .st{fill:#8b949e;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:11px}
+    .ct{fill:#4361ee;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px}
+    .gt{fill:#1f883d;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px}
+    .ln{stroke:#8b949e;stroke-width:1.5;fill:none}
+    .head{fill:#8b949e}
+    @media (prefers-color-scheme:dark){ .t{fill:#c9d1d9} .ct{fill:#8aa4ff} .gt{fill:#7ee787} }
+  </style>
+
+  <rect x="24" y="88" width="210" height="80" rx="12" class="bc"/>
+  <text x="44" y="118" class="ct">commit</text>
+  <text x="44" y="142" class="st">作者 · 时间 · 备注</text>
+  <text x="44" y="158" class="st">+ 上一个 commit</text>
+
+  <line x1="236" y1="128" x2="286" y2="128" class="ln"/>
+  <polygon points="286,128 277,124 277,132" class="head"/>
+  <text x="261" y="116" class="ct" text-anchor="middle">指向</text>
+
+  <rect x="292" y="88" width="190" height="80" rx="12" class="b"/>
+  <text x="312" y="118" class="ct">tree</text>
+  <text x="312" y="142" class="st">目录清单：谁对应谁</text>
+
+  <line x1="484" y1="112" x2="544" y2="72" class="ln"/>
+  <polygon points="544,72 535,73 539,80" class="head"/>
+  <line x1="484" y1="144" x2="544" y2="184" class="ln"/>
+  <polygon points="544,184 535,183 539,176" class="head"/>
+
+  <rect x="550" y="40" width="230" height="62" rx="12" class="bt"/>
+  <text x="570" y="66" class="gt">blob</text>
+  <text x="570" y="88" class="st">index.html 的内容</text>
+
+  <rect x="550" y="152" width="230" height="62" rx="12" class="bt"/>
+  <text x="570" y="178" class="gt">blob</text>
+  <text x="570" y="200" class="st">about.html 的内容</text>
+
+  <line x1="129" y1="170" x2="129" y2="212" class="ln" stroke-dasharray="4 4"/>
+  <polygon points="129,212 125,203 133,203" class="head"/>
+  <text x="129" y="236" class="st" text-anchor="middle">上一个 commit</text>
+</svg>
