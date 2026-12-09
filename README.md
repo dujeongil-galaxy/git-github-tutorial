@@ -242,3 +242,26 @@ python -m http.server 8000 --bind 127.0.0.1
 [MIT](LICENSE) · 内容可自由使用与转载，注明出处即可。
 
 **关键词**：Git 教程 · GitHub 入门 · 版本控制 · 暂存区 · commit · 分支 · pull request · gitignore
+
+<!-- FLN:START -->
+## 友链
+
+同一账号下的其他项目，内容各自独立，按兴趣自取：
+
+- [12321 投诉骚扰电话指南](https://dujeongil-galaxy.github.io/12321-complaint-guide/)
+- [隧道火灾逃生模拟](https://dujeongil-galaxy.github.io/tunnel-fire-escape-sim/)
+- [戒网瘾学校之后](https://dujeongil-galaxy.github.io/internet-addiction-camps/)
+- [隧道火灾逃生指南](https://dujeongil-galaxy.github.io/tunnel-fire-escape/)
+- [Q 宠游戏收藏](https://qpetlover.cn/QPetGamesWeb/)
+- [投资理财五个公式](https://github.com/dujeongil-galaxy/investment-formulas)
+- [两起恶性事件记录](https://dujeongil-galaxy.github.io/jp-attacks/)
+- [关于疼痛的观察笔记](https://dujeongil-galaxy.github.io/crab-pain/)
+- [哈韩的一个理由](https://dujeongil-galaxy.github.io/why-i-like-korea/)
+- [双休购 · 查公司双休评级](https://dujeongil-galaxy.github.io/shuangxiugou/)
+- [成都地铁 16 年](https://dujeongil-galaxy.github.io/chengdu-metro-16-years/)
+- [车载 ETC 与 NOA 收费对比](https://dujeongil-galaxy.github.io/etc-fee-comparison/)
+- [站点首页](https://dujeongil-galaxy.github.io/)
+- [婚恋数据溯源核查](https://dujeongil-galaxy.github.io/dating-data-factcheck/)
+- [莆田系医院名单](https://dujeongil-galaxy.github.io/putian-hospital-list/)
+
+<!-- FLN:END -->
