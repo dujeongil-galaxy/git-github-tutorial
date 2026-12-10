@@ -3,7 +3,8 @@
  *   1. 每个有 <body> 的 HTML 页面必须有统一卡片区（#friend-links + fl-grid）；
  *   2. 卡片数 >= 2，全部带 target="_blank" rel="noopener"；
  *   3. 全站禁止 qpet / QPetGamesWeb / qpetlover.cn（含 HTML、README、i18n）；
- *   4. 不允许残留旧的纯文字链 .fln-net 或未打包的 FLN 区块。
+ *   4. 不允许残留旧的纯文字链 .fln-net 或未打包的 FLN 区块；
+ *   5. 每个页面必须有源码按钮（a[data-src-btn="1"]），href 精确指向本仓库 GitHub（站长 2026-12-10）。
  * 用法：node scripts/verify-friendlinks.mjs
  */
 import fs from 'node:fs';
@@ -24,6 +25,8 @@ function walk(dir, out = []) {
 
 function check(root) {
   const issues = [];
+  const repoName = path.basename(root.replace(/[\\/]+$/, ''));
+  const repoHref = 'https://github.com/dujeongil-galaxy/' + repoName;
   const all = walk(root).filter(f => !/_friendlink_data|inject_friendlinks|verify-friendlinks/.test(f));
   const htmls = all.filter(f => f.endsWith('.html') || f.endsWith('.htm'));
   const pages = htmls.filter(f => /<\/body>/i.test(fs.readFileSync(f, 'utf8'))
@@ -46,6 +49,12 @@ function check(root) {
       if (!/target="_blank"/.test(a[0]) || !/rel="noopener"/.test(a[0])) issues.push(rel + ': 卡片缺安全外链属性');
     }
     if (/class="fln-net"|<!-- FLN:START -->/.test(s)) issues.push(rel + ': 残留旧纯文字链');
+    // 源码按钮：必须存在且精确指向本仓库 GitHub（防回潮/防链错仓库）
+    const sb = /<a\b[^>]*data-src-btn="1"[^>]*href="([^"]+)"[^>]*>/.exec(s)
+      || /<a\b[^>]*href="([^"]+)"[^>]*data-src-btn="1"[^>]*>/.exec(s);
+    if (!sb) issues.push(rel + ': 缺源码按钮 data-src-btn="1"');
+    else if (sb[1].replace(/\.git$/, '').replace(/\/$/, '') !== repoHref)
+      issues.push(rel + ': 源码按钮链接错误 ' + sb[1] + ' ≠ ' + repoHref);
   }
 
   // 全站 qpet 禁用：只查「活链接」（href/URL/仓库名做链接目标），不查注释与历史留档。
@@ -92,7 +101,13 @@ try {
   // 复制脚本到 tmp 之外不需要；直接对 tmp 跑 check
   const injected = check(tmp);
   console.log(injected.length ? '  ✅ 注入 fl-grid 被判红' : '  ❌ 注入未被发现');
-  process.exit(issues.length || !injected.length ? 1 : 0);
+  // 故障注入 2：删掉源码按钮，校验必须判红
+  fs.writeFileSync(dst, fs.readFileSync(src, 'utf8')
+    .replace(/<a\b[^>]*data-src-btn="1"[^>]*>[\s\S]*?<\/a>/, ''));
+  const injected2 = check(tmp);
+  const srcCaught = injected2.some(i => /缺源码按钮/.test(i));
+  console.log(srcCaught ? '  ✅ 删除源码按钮被判红' : '  ❌ 删除源码按钮未被发现');
+  process.exit(issues.length || !injected.length || !srcCaught ? 1 : 0);
 } finally {
   fs.rmSync(tmp, { recursive: true, force: true });
 }
