@@ -283,5 +283,4 @@ python -m http.server 8000 --bind 127.0.0.1
 
 ### 站点入口
 
-- [站点首页](https://dujeongil-galaxy.github.io/) — 同一账号下所有项目的入口
-
+- [站点首页](https://dujeongil-galaxy.github.io/) —— 同一账号下所有项目的入口
