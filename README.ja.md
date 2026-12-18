@@ -204,3 +204,46 @@ git push
 [MIT](LICENSE) · 出典を明記すれば自由に利用・再配布できます。
 
 **キーワード**：Git 入門 · GitHub 使い方 · バージョン管理 · ステージング · コミット · ブランチ · プルリクエスト · gitignore
+
+## 友好リンク
+
+同一アカウントの他のプロジェクト（GitHub Pages があればページ、なければリポジトリ）。古い順。
+
+### チュートリアル・ツール・マネー
+
+- [投资理财五个公式笔记](https://github.com/dujeongil-galaxy/investment-formulas/blob/main/formulas.md)
+- [Visa / Mastercard 多币种余额账本](https://dujeongil-galaxy.github.io/visa-mastercard-balance-ledger/)
+- [Android 每日打卡提醒](https://github.com/dujeongil-galaxy/android-daily-checkin-reminder)
+- [计算机网络入门教程](https://dujeongil-galaxy.github.io/computer-network-beginner-guide/)
+
+### 安全・権利・緊急
+
+- [隧道火灾怎么逃生](https://dujeongil-galaxy.github.io/tunnel-fire-escape/)
+- [隧道 · 九十秒](https://dujeongil-galaxy.github.io/tunnel-fire-escape-sim/)
+- [12321 投诉骚扰电话指南](https://dujeongil-galaxy.github.io/12321-complaint-guide/)
+- [南京 2·23 高层火灾复盘](https://dujeongil-galaxy.github.io/nanjing-223-highrise-fire/)
+- [车主年检维权指南](https://dujeongil-galaxy.github.io/baoli-nianjian-weiquan/)
+- [手机被盗应急指南](https://dujeongil-galaxy.github.io/phone-stolen-emergency-guide/)
+
+### 社会・公共の話題
+
+- [莆田系医院名单查询](https://dujeongil-galaxy.github.io/putian-hospital-list/)
+- [螃蟹有痛觉吗？](https://dujeongil-galaxy.github.io/crab-pain/)
+- [两起恶性事件记录](https://dujeongil-galaxy.github.io/jp-attacks/)
+- [戒网瘾学校之后](https://dujeongil-galaxy.github.io/internet-addiction-camps/)
+- [师生冲突对比](https://dujeongil-galaxy.github.io/teacher-student-conflict-cases/)
+- [家庭教育 · Switch 退货话题讨论](https://dujeongil-galaxy.github.io/parenting-switch-refund-debate/)
+- [家庭教育 · 女儿勇敢自信话题](https://dujeongil-galaxy.github.io/daughter-brave-over-docile/)
+
+### データ・観察・エッセイ
+
+- [车载 ETC 与 NOA 收费对比](https://dujeongil-galaxy.github.io/etc-fee-comparison/)
+- [双休购 ShuangxiuGo](https://dujeongil-galaxy.github.io/shuangxiugou/)
+- [婚恋数据溯源核查](https://dujeongil-galaxy.github.io/dating-data-factcheck/)
+- [哈韩的一个理由](https://dujeongil-galaxy.github.io/why-i-like-korea/)
+- [成都地铁 16 年](https://dujeongil-galaxy.github.io/chengdu-metro-16-years/)
+
+### サイト入口
+
+- [站点首页](https://dujeongil-galaxy.github.io/) — 同一账号下所有项目的入口
+
