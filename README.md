@@ -274,6 +274,7 @@ python -m http.server 8000 --bind 127.0.0.1
 - [家庭教育 · Switch 退货话题讨论](https://dujeongil-galaxy.github.io/parenting-switch-refund-debate/)
 - [家庭教育 · 女儿勇敢自信话题](https://dujeongil-galaxy.github.io/daughter-brave-over-docile/)
 - [吉首校园正当防卫案](https://dujeongil-galaxy.github.io/jishou-defense-case/)
+- [医生该救谁](https://dujeongil-galaxy.github.io/doctor-and-the-accused/)
 - [家庭教育 · 懂事孩子吃亏话题](https://dujeongil-galaxy.github.io/docile-kid-loses-out/)
 
 ### 数据 · 观察 · 随笔
@@ -283,6 +284,7 @@ python -m http.server 8000 --bind 127.0.0.1
 - [婚恋数据溯源核查](https://dujeongil-galaxy.github.io/dating-data-factcheck/)
 - [哈韩的一个理由](https://dujeongil-galaxy.github.io/why-i-like-korea/)
 - [成都地铁 16 年](https://dujeongil-galaxy.github.io/chengdu-metro-16-years/)
+- [职业学校学生权益保护指南](https://dujeongil-galaxy.github.io/vocational-student-rights/)
 
 ### 站点入口
 
