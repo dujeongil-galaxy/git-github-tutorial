@@ -273,6 +273,7 @@ python -m http.server 8000 --bind 127.0.0.1
 - [师生冲突对比](https://dujeongil-galaxy.github.io/teacher-student-conflict-cases/)
 - [家庭教育 · Switch 退货话题讨论](https://dujeongil-galaxy.github.io/parenting-switch-refund-debate/)
 - [家庭教育 · 女儿勇敢自信话题](https://dujeongil-galaxy.github.io/daughter-brave-over-docile/)
+- [吉首校园正当防卫案](https://dujeongil-galaxy.github.io/jishou-defense-case/)
 
 ### 数据 · 观察 · 随笔
 
