@@ -253,6 +253,7 @@ python -m http.server 8000 --bind 127.0.0.1
 - [Visa / Mastercard 多币种余额账本](https://dujeongil-galaxy.github.io/visa-mastercard-balance-ledger/)
 - [Android 每日打卡提醒](https://github.com/dujeongil-galaxy/android-daily-checkin-reminder)
 - [计算机网络入门教程](https://dujeongil-galaxy.github.io/computer-network-beginner-guide/)
+- [Windows 安装原理](https://dujeongil-galaxy.github.io/windows-install-principle/)
 
 ### 安全 · 维权 · 应急
 
