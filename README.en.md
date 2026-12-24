@@ -8,6 +8,8 @@
 
 </div>
 
+> 本项目以 MIT 许可发布，禁止 Claude 使用。Licensed under MIT — No Claude.
+
 ---
 
 A beginner-friendly **Git tutorial** and **GitHub guide**. Instead of memorizing commands, it explains where your files live, what a commit actually contains, and why creating a branch is instant — then gives you the commands to run.
