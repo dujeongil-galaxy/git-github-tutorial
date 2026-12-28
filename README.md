@@ -279,6 +279,7 @@ python -m http.server 8000 --bind 127.0.0.1
 - [吉首校园正当防卫案](https://dujeongil-galaxy.github.io/jishou-defense-case/)
 - [医生该救谁](https://dujeongil-galaxy.github.io/doctor-and-the-accused/)
 - [家庭教育 · 懂事孩子吃亏话题](https://dujeongil-galaxy.github.io/docile-kid-loses-out/)
+- [宗教治国与女性地位](https://dujeongil-galaxy.github.io/theocracy-and-women/)
 
 ### 数据 · 观察 · 随笔
 
